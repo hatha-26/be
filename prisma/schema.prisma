@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  password  String
+  role      Role      @default(USER)
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("users")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model Unit {
+  id                        Int     @id @default(autoincrement())
+  name                      String
+  unitId                    String  @unique
+  description               String?
+  display_humidity          Boolean
+  display_temperature       Boolean
+  display_light             Boolean
+  display_soilMoisture      Boolean
+  top_range_humidity        Float?
+  top_range_temperature     Float?
+  top_range_light           Float?
+  top_range_soilMoisture    Float?
+  bottom_range_humidity     Float?
+  bottom_range_temperature  Float?
+  bottom_range_light        Float?
+  bottom_range_soilMoisture Float?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  Sensor    Sensor[]
+
+  @@map("units")
+}
+
+model Sensor {
+  id           Int     @id @default(autoincrement())
+  unitId       String
+  humidity     Float   @default(-1)
+  temperature  Float   @default(-1)
+  light        Float   @default(-1)
+  soilMoisture Float   @default(-1)
+  pumpStatus   Boolean @default(false)
+
+  unit      Unit      @relation(fields: [unitId], references: [unitId])
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@map("sensors")
+}

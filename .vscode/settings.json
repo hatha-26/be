@@ -1,0 +1,5 @@
+{
+    "files.exclude": {
+        "src/modules/unit/unit.service.ts": false
+    }
+}
